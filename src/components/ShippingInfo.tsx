@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { formatPhoneNumber } from '@/lib/utils'
+import { getTrackingUrl } from '@/lib/tracking-url'
 
 interface OrderItem {
   id: string
@@ -20,18 +21,6 @@ interface OrderItem {
 interface ShippingInfoProps {
   orderId: string
   orderItems: OrderItem[]
-}
-
-function getTrackingUrl(carrier: string | null, trackingNumber: string | null): string {
-  if (!carrier || !trackingNumber) return '#'
-  const carrierUrls: Record<string, string> = {
-    'CJ대한통운': `https://www.cjlogistics.com/ko/tool/parcel/tracking?gnbInvcNo=${trackingNumber}`,
-    '한진택배': `https://www.hanjin.com/kor/CMS/DeliveryMgr/WaybillResult.do?mession=4&wblnum=${trackingNumber}`,
-    '롯데택배': `https://www.lotteglogis.com/home/reservation/tracking/linkView?InvNo=${trackingNumber}`,
-    '우체국택배': `https://service.epost.go.kr/trace.RetrieveDomRi498TraceList.comm?sid1=${trackingNumber}`,
-    '로젠택배': `https://www.ilogen.com/web/personal/trace/${trackingNumber}`,
-  }
-  return carrierUrls[carrier] || `https://search.naver.com/search.naver?query=${carrier}+${trackingNumber}`
 }
 
 function CopyTrackingButton({ trackingNumber }: { trackingNumber: string }) {

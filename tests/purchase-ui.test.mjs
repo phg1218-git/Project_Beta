@@ -43,6 +43,7 @@ test('주문관리 주소는 주문 스냅샷을 렌더링하고 같은 주소�
     } } },
     '@/types': sourceLoader()('src/types/index.ts'),
     '@/components/AdminOrderActions': { AdminOrderActions: () => null },
+    '@/components/AdminOrderMemo': { AdminOrderMemo: () => null },
     'next/navigation': { redirect: () => { throw new Error('redirect') } },
   })
   const page = load('src/app/admin/orders/page.tsx').default

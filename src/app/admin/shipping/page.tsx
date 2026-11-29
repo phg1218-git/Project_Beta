@@ -117,7 +117,6 @@ export default async function AdminShippingPage({ searchParams }: PageProps) {
                   <th className="px-3 py-3 text-left whitespace-nowrap">받는 분</th>
                   <th className="px-3 py-3 text-left whitespace-nowrap">전화번호</th>
                   <th className="px-3 py-3 text-left">주소</th>
-                  <th className="px-3 py-3 text-left">상세주소</th>
                   <th className="px-3 py-3 text-right whitespace-nowrap">수량</th>
                   <th className="px-3 py-3 text-left whitespace-nowrap">상태</th>
                   <th className="px-3 py-3 text-left whitespace-nowrap">운송장번호</th>
@@ -131,8 +130,7 @@ export default async function AdminShippingPage({ searchParams }: PageProps) {
                     <td className="px-3 py-3 min-w-40">{item.product.name}</td>
                     <td className="px-3 py-3 whitespace-nowrap">{item.recipientName}</td>
                     <td className="px-3 py-3 whitespace-nowrap">{item.recipientPhone}</td>
-                    <td className="px-3 py-3 min-w-48">{item.recipientAddressBase}</td>
-                    <td className="px-3 py-3 min-w-32">{item.recipientAddressDetail || '—'}</td>
+                    <td className="px-3 py-3 min-w-64">{[item.recipientAddressBase, item.recipientAddressDetail].filter(Boolean).join(' ')}</td>
                     <td className="px-3 py-3 text-right">{item.quantity}</td>
                     <td className="px-3 py-3 whitespace-nowrap">{itemStatus(item)}</td>
                     <td className="px-3 py-3 whitespace-nowrap font-mono text-xs">{item.trackingNumber || '—'}</td>

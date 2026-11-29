@@ -42,11 +42,10 @@ export async function buildShippingWorkbook(rows: ShippingSheetRow[]): Promise<B
     { header: '수령인', key: 'recipientName', width: 16 },
     { header: '수량', key: 'quantity', width: 9 },
     { header: '전화번호', key: 'recipientPhone', width: 20 },
-    { header: '주소', key: 'addressBase', width: 48 },
-    { header: '상세주소', key: 'addressDetail', width: 28 },
+    { header: '주소', key: 'recipientAddress', width: 76 },
     { header: '관리자 메모', key: 'adminMemo', width: 40 },
   ]
-  list.autoFilter = { from: 'A1', to: 'F1' }
+  list.autoFilter = { from: 'A1', to: 'E1' }
   list.getColumn('recipientPhone').numFmt = '@'
 
   const input = book.addWorksheet('송장입력', { views: [{ state: 'frozen', ySplit: 1 }] })
@@ -66,8 +65,7 @@ export async function buildShippingWorkbook(rows: ShippingSheetRow[]): Promise<B
       recipientName: row.recipientName,
       quantity: row.quantity,
       recipientPhone: formatPhoneNumber(row.recipientPhone),
-      addressBase: row.addressBase,
-      addressDetail: row.addressDetail,
+      recipientAddress: [row.addressBase.trim(), row.addressDetail.trim()].filter(Boolean).join(' '),
       adminMemo: row.adminMemo || '',
     })
     input.addRow({

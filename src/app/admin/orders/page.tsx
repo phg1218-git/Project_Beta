@@ -9,6 +9,7 @@ import { AdminOrderMemo } from '@/components/AdminOrderMemo'
 import { Prisma } from '@prisma/client'
 import { readRefund } from '@/lib/admin-cancel'
 import { displayOrderNumber } from '@/lib/order-number'
+import { getTrackingUrl } from '@/lib/tracking-url'
 
 export const dynamic = 'force-dynamic'
 
@@ -249,6 +250,20 @@ export default async function AdminOrdersPage({ searchParams }: PageProps) {
                     <td className="px-4 py-3">
                       <AdminOrderActions order={{ ...order, refunded: refunds.has(order.id) }} />
                       <AdminOrderMemo orderId={order.id} initialMemo={order.adminMemo} />
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {order.items.filter((item) => item.carrier && item.trackingNumber).map((item) => (
+                          <a
+                            key={item.id}
+                            href={getTrackingUrl(item.carrier, item.trackingNumber)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${item.product.name} ${item.carrier} 운송장 ${item.trackingNumber} 배송조회`}
+                            className="inline-flex items-center rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50"
+                          >
+                            {order.items.length > 1 ? `${item.product.name} · ` : ''}배송조회
+                          </a>
+                        ))}
+                      </div>
                     </td>
                   </tr>
                 ))}
