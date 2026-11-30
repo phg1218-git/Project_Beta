@@ -13,6 +13,7 @@ const ACTION_LABELS: Record<string, string> = {
   expire: '만료정리',
   'admin-cancel': '관리자취소',
   refund: '환불기록',
+  'edit-order': '주문정보 수정',
   withdraw: '회원탈퇴',
 }
 
@@ -106,6 +107,7 @@ export default async function AdminLogsPage({ searchParams }: PageProps) {
           <option value="confirm-payment">입금확인</option>
           <option value="complimentary">관리자 증정처리</option>
           <option value="ship">배송시작</option>
+          <option value="edit-order">주문정보 수정</option>
           <option value="delivered">배송완료</option>
           <option value="expire">만료정리</option>
           <option value="admin-cancel">관리자취소</option>

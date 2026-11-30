@@ -116,6 +116,8 @@ model Order {
   shippingFee         Int             @default(0)
   adminMemo           String?         @db.Text
   depositorName       String?
+  buyerName           String?
+  buyerPhone          String?
   bankAccountSnapshot String?
   requestedDepositAt  DateTime?
   paidAt              DateTime?

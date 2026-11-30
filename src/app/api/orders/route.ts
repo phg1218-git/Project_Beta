@@ -221,6 +221,8 @@ export async function POST(req: Request) {
           userId: session.user.id,
           totalAmount,
           shippingFee: settings.shippingFee,
+          buyerName: user.name,
+          buyerPhone: user.phone,
           depositorName: purchase.depositorName,
           bankAccountSnapshot: bankAccount,
           status: 'DRAFT',

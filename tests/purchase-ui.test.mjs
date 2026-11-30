@@ -36,7 +36,7 @@ test('주문관리 주소는 주문 스냅샷을 렌더링하고 같은 주소�
     '@/lib/admin-auth': { adminAuth: async () => ({ user: { role: 'ADMIN' } }) },
     '@/lib/prisma': { prisma: { order: {
       count: async () => 1,
-      findMany: async () => [{ id: 'order', totalAmount: 20000, status: 'DRAFT', createdAt: new Date(),
+      findMany: async () => [{ id: 'order', totalAmount: 20000, status: 'DRAFT', createdAt: new Date(), buyerName: '수정 주문자', buyerPhone: '010-5555-6666',
         user: { name: '고객', email: 'test@example.com', addressBase: '현재 회원주소' },
         items: [1, 2].map(() => ({ product: { name: '귤' }, recipientAddressBase: '주문 당시 주소', recipientAddressDetail: '101동 202호' })),
       }],
@@ -44,13 +44,16 @@ test('주문관리 주소는 주문 스냅샷을 렌더링하고 같은 주소�
     '@/types': sourceLoader()('src/types/index.ts'),
     '@/components/AdminOrderActions': { AdminOrderActions: () => null },
     '@/components/AdminOrderMemo': { AdminOrderMemo: () => null },
-    'next/navigation': { redirect: () => { throw new Error('redirect') } },
+    'next/navigation': { redirect: () => { throw new Error('redirect') }, useRouter: () => ({ refresh() {} }) },
   })
   const page = load('src/app/admin/orders/page.tsx').default
   const html = renderToStaticMarkup(await page({ searchParams: Promise.resolve({}) }))
   assert.ok(html.includes('주문 당시 주소 101동 202호'))
   assert.equal(html.split('주문 당시 주소').length - 1, 1)
   assert.ok(!html.includes('현재 회원주소'))
+  assert.ok(html.includes('수정 주문자'))
+  assert.ok(html.includes('010-5555-6666'))
+  assert.ok(html.includes('주문정보 수정'))
 })
 
 test('빠른구매 화면은 요청 수량과 서버 상품가격을 사용하고 잘못된 수량을 거부', async () => {

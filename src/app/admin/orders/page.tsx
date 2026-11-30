@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { formatPrice } from '@/lib/utils'
 import { OrderStatusBadge } from '@/components/OrderStatusBadge'
 import { AdminOrderActions } from '@/components/AdminOrderActions'
+import { AdminOrderEdit } from '@/components/AdminOrderEdit'
 import { AdminOrderMemo } from '@/components/AdminOrderMemo'
 import { Prisma } from '@prisma/client'
 import { readRefund } from '@/lib/admin-cancel'
@@ -42,7 +43,9 @@ async function getOrders(status: string, q: string, page: number) {
         { id: { contains: q, mode: 'insensitive' } },
         { orderNumber: { contains: q, mode: 'insensitive' } },
         { depositorName: { contains: q, mode: 'insensitive' } },
-        { user: { name: { contains: q, mode: 'insensitive' } } },
+        { buyerName: { contains: q, mode: 'insensitive' } },
+        { buyerPhone: { contains: q, mode: 'insensitive' } },
+        { buyerName: null, user: { name: { contains: q, mode: 'insensitive' } } },
         { user: { email: { contains: q, mode: 'insensitive' } } },
       ]
     }
@@ -157,7 +160,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps) {
           type="text"
           name="q"
           defaultValue={q}
-          placeholder="주문자명 · 이메일 · 주문번호 검색"
+          placeholder="주문자명 · 전화번호 · 이메일 · 주문번호 검색"
           className="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-400"
         />
         <button
@@ -207,9 +210,10 @@ export default async function AdminOrdersPage({ searchParams }: PageProps) {
                     </td>
                     <td className="px-4 py-3">
                       <div>
-                        <p className="text-sm font-medium text-gray-900">{order.user?.name || '-'}</p>
+                        <p className="text-sm font-medium text-gray-900">{order.buyerName ?? order.user?.name ?? '-'}</p>
                         <p className="text-xs text-gray-500">{order.user?.email}</p>
-                        <p className="text-xs text-orange-700">입금자: {order.depositorName || order.user?.name || '미등록'}</p>
+                        <p className="text-xs text-gray-500">{order.buyerPhone ?? order.user?.phone}</p>
+                        <p className="text-xs text-orange-700">입금자: {order.depositorName || order.buyerName || order.user?.name || '미등록'}</p>
                         {order.requestedDepositAt && <p className="text-xs text-gray-500">확인요청: {new Date(order.requestedDepositAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</p>}
                         {Array.from(new Set(order.items.map((item) =>
                           [item.recipientAddressBase, item.recipientAddressDetail].filter(Boolean).join(' ')
@@ -249,6 +253,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps) {
                     </td>
                     <td className="px-4 py-3">
                       <AdminOrderActions order={{ ...order, refunded: refunds.has(order.id) }} />
+                      <AdminOrderEdit order={order} />
                       <AdminOrderMemo orderId={order.id} initialMemo={order.adminMemo} />
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {order.items.filter((item) => item.carrier && item.trackingNumber).map((item) => (

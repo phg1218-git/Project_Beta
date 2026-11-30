@@ -49,6 +49,7 @@ export function parseAdminCancel(body: unknown, status: OrderStatus): AdminCance
 }
 
 interface CancelTarget {
+  updatedAt?: Date
   id: string
   status: OrderStatus
   totalAmount: number
@@ -68,7 +69,7 @@ export async function adminCancelOrder(
   const restock = restockDecision(order.status, input.restock)
   const refundRequired = isPaidStatus(order.status) && order.totalAmount > 0
   await tx.order.update({
-    where: { id: order.id, status: order.status },
+    where: { id: order.id, status: order.status, ...(order.updatedAt ? { updatedAt: order.updatedAt } : {}) },
     data: { status: 'CANCELED', canceledAt: now, cancelReason: `관리자 취소 — ${input.reason}` },
   })
   const plan = restock ? restockPlan(order.items) : []

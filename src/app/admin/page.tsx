@@ -142,7 +142,7 @@ export default async function AdminDashboardPage() {
             stats.recentOrders.map((order) => (
               <div key={order.id} className="px-6 py-4 flex items-center justify-between">
                 <div>
-                  <p className="font-medium text-gray-900">{order.user?.name || '알 수 없음'}</p>
+                  <p className="font-medium text-gray-900">{order.buyerName ?? order.user?.name ?? '알 수 없음'}</p>
                   <p className="text-sm text-gray-500">
                     {new Date(order.createdAt).toLocaleDateString('ko-KR')}
                   </p>

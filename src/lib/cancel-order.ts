@@ -4,6 +4,7 @@ export const CANCEL_REASON_USER = '사용자 취소'
 export const CANCEL_REASON_EXPIRED = '입금기한 경과 — 관리자 미입금 확인 후 취소'
 
 interface CancelTarget {
+  updatedAt?: Date
   id: string
   status: OrderStatus
   items: { productId: string; quantity: number }[]
@@ -31,7 +32,7 @@ export async function cancelOrderWithRestock(
 ) {
   if (order.status !== 'DRAFT') throw new Error('INVALID_CANCEL_STATUS')
   await tx.order.update({
-    where: { id: order.id, status: order.status, ...extraWhere },
+    where: { id: order.id, status: order.status, ...(order.updatedAt ? { updatedAt: order.updatedAt } : {}), ...extraWhere },
     data: { status: 'CANCELED', canceledAt: new Date(), cancelReason: reason },
   })
   const plan = restockPlan(order.items)

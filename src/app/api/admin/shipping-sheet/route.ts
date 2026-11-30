@@ -22,7 +22,7 @@ export async function GET() {
         product: { select: { name: true } },
         order: {
           select: {
-            id: true, createdAt: true, depositorName: true, adminMemo: true,
+            id: true, createdAt: true, depositorName: true, adminMemo: true, buyerName: true,
             user: { select: { name: true } },
           },
         },
@@ -37,7 +37,7 @@ export async function GET() {
       orderId: item.order.id,
       itemId: item.id,
       orderedAt: item.order.createdAt,
-      buyerName: item.order.user.name || '',
+      buyerName: item.order.buyerName ?? item.order.user.name ?? '',
       depositorName: item.order.depositorName || '',
       productName: item.product.name,
       quantity: item.quantity,
