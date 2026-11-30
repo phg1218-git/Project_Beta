@@ -13,6 +13,12 @@
 - 이 PC에는 `.env.local`/`.env.test.local`이 없고 `.env`의 `DATABASE_URL`이 운영 DB다. 테스트 DB는 같은 서버의 `project_beta_integration`.
 - **`migrate diff`의 `--shadow-database-url`에 운영 주소를 절대 넣지 않는다** (shadow DB는 초기화된다).
 
+## 2026-11-30 운영 적용 기록
+
+- `20261130000000_order_buyer`를 운영 `neondb`에 `prisma migrate deploy`로 적용했다.
+- 주문별 `buyerName`, `buyerPhone` 컬럼을 추가하고 기존 주문은 연결된 회원 정보로 채웠다. 회원 정보와 주문 수량·금액은 변경하지 않았다.
+- 관리자 주문정보 수정 기능 배포 전에 적용한 하위 호환 스키마 변경이다.
+
 ## 운영 DB baseline 등록 (완료됨, 새 환경 참고용)
 
 운영 DB는 이미 모든 테이블이 있으므로 SQL을 실행하지 않고 이력만 등록한다.
