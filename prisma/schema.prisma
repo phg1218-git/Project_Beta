@@ -69,6 +69,7 @@ model User {
   orders            Order[]
   shippingAddresses ShippingAddress[]
   cartItems         CartItem[]
+  inquiries         Inquiry[]
 }
 
 // ── 배송지 관리 모델 ──
@@ -223,4 +224,28 @@ model StoreSettings {
   data      Json
   version   Int      @default(1)
   updatedAt DateTime @updatedAt
+}
+
+// ── 1:1 문의 ──
+// 회원은 자기 문의만 보고, 관리자는 전체를 보고 답변한다. 탈퇴 시 문의는 삭제한다.
+model Inquiry {
+  id           String        @id @default(cuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  content      String        @db.Text
+  status       InquiryStatus @default(OPEN)
+  answer       String?       @db.Text
+  answeredAt   DateTime?
+  answeredById String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+enum InquiryStatus {
+  OPEN
+  ANSWERED
 }

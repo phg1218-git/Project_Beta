@@ -79,9 +79,14 @@ export default function ProfilePage() {
         <MenuItem icon="🛒" label="장바구니" href="/cart" />
       </MenuSection>
 
+      <MenuSection title="고객센터">
+        <MenuItem icon="💬" label="1:1 문의" href="/profile/inquiries" />
+      </MenuSection>
+
       {session.user.role === 'ADMIN' && (
         <MenuSection title="관리자">
           <MenuItem icon="⚙️" label="관리자 페이지" href="/admin" />
+          <MenuItem icon="📨" label="문의 관리" href="/admin/inquiries" />
         </MenuSection>
       )}
 

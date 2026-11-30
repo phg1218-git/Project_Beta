@@ -1,7 +1,7 @@
 import type { OrderStatus, Prisma } from '@prisma/client'
 
 // 회원 탈퇴 — 본인 요청(사이트) 또는 관리자 처리(전화·이메일 요청) 공통
-// 삭제: 소셜 계정 연결, 세션, 장바구니, 저장 배송지, 프로필(이름·이메일·사진·전화·주소)
+// 삭제: 소셜 계정 연결, 세션, 장바구니, 저장 배송지, 1:1 문의, 프로필(이름·이메일·사진·전화·주소)
 // 보존: 주문·주문상품(수령인 정보 스냅샷)·입금 기록 — 전자상거래법 보존 기간 동안
 // 주문이 없으면 회원 행 자체를 삭제하고, 있으면 개인정보를 비운 행만 남겨 주문과의 연결을 유지한다.
 
@@ -23,7 +23,7 @@ export class WithdrawBlockedError extends Error {
 export interface WithdrawResult {
   userDeleted: boolean
   retainedOrders: number
-  removed: { accounts: number; sessions: number; cartItems: number; shippingAddresses: number }
+  removed: { accounts: number; sessions: number; cartItems: number; shippingAddresses: number; inquiries: number }
 }
 
 // Caller must run this inside a transaction.
@@ -56,6 +56,7 @@ export async function withdrawUser(
     sessions: (await tx.session.deleteMany({ where: { userId } })).count,
     cartItems: (await tx.cartItem.deleteMany({ where: { userId } })).count,
     shippingAddresses: (await tx.shippingAddress.deleteMany({ where: { userId } })).count,
+    inquiries: (await tx.inquiry.deleteMany({ where: { userId } })).count,
   }
   const retainedOrders = await tx.order.count({ where: { userId } })
   if (retainedOrders === 0) {

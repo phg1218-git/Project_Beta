@@ -19,6 +19,7 @@ async function getDashboardStats() {
       totalProducts,
       totalMembers,
       recentOrders,
+      openInquiries,
     ] = await Promise.all([
       prisma.order.count(),
       prisma.order.count({ where: { status: 'DEPOSIT_REQUESTED' } }),
@@ -29,6 +30,7 @@ async function getDashboardStats() {
         orderBy: { createdAt: 'desc' },
         include: { user: true },
       }),
+      prisma.inquiry.count({ where: { status: 'OPEN' } }),
     ])
 
     // 이번 달 수익 계산
@@ -48,6 +50,7 @@ async function getDashboardStats() {
       totalMembers,
       monthlyRevenue: monthlyRevenue._sum.totalAmount || 0,
       recentOrders,
+      openInquiries,
     }
   } catch (error) {
     console.error('[Admin] 대시보드 통계 조회 실패:', error instanceof Error ? error.message : error)
@@ -114,6 +117,16 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
+      {stats.openInquiries > 0 && (
+        <Link
+          href="/admin/inquiries"
+          className="flex items-center justify-between bg-white rounded-xl shadow-sm px-6 py-4 mb-8 border-l-4 border-orange-400 hover:shadow-md transition-shadow"
+        >
+          <span className="font-semibold text-gray-900">💬 답변을 기다리는 문의 {stats.openInquiries.toLocaleString()}건</span>
+          <span className="text-sm text-orange-500">답변하기 →</span>
+        </Link>
+      )}
+
       {/* 입금기한 경과 주문 검토 */}
       <AdminExpireReview />
 
@@ -126,6 +139,7 @@ export default async function AdminDashboardPage() {
         <QuickAction href="/admin/revenue" icon="💰" label="수익 통계" desc="일별 · 주별 · 월별" />
         <QuickAction href="/admin/members" icon="👥" label="회원 관리" desc="회원 조회 · 관리" />
         <QuickAction href="/admin/settings" icon="⚙️" label="농장·판매 설정" desc="연락처 · 계좌 · 배송 · 약관" />
+        <QuickAction href="/admin/inquiries" icon="💬" label="1:1 문의" desc="회원 문의 · 답변" />
         <QuickAction href="/admin/logs" icon="🗒️" label="액션 로그" desc="관리자 이력 조회" />
       </div>
 

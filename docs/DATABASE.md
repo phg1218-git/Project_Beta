@@ -60,3 +60,8 @@ npm run test:integration
 - 동시 주문 → 재고 초과 판매 없음
 - DB에서 관리자 권한 회수 즉시 입금확인 거부
 - 설정 버전 충돌
+
+## 2026-11-30 운영 적용 기록 (1:1 문의)
+
+- `20261201000000_inquiry`를 운영 `neondb`에 `prisma migrate deploy`로 적용했다. `Inquiry` 테이블과 `InquiryStatus` enum만 추가하는 변경이며 기존 데이터는 바꾸지 않았다. 적용 후 `migrate diff` 결과는 빈 마이그레이션이다.
+- 개인정보처리방침의 탈퇴 시 삭제 항목과 권리 행사 방법에 1:1 문의를 추가하고 `StoreSettings(main).privacyPolicy`를 `docs/privacy-policy.txt`와 같게 저장했다(version 3 → 4, 다른 설정값은 변경 없음).

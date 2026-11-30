@@ -19,7 +19,7 @@ function fakeTx({ role = 'USER', active = 0, paidCanceled = [], refunded = 0, or
       count: async () => refunded,
       create: async ({ data }) => { calls.push(['log', JSON.parse(data.afterJson)]) },
     },
-    account: del('account'), session: del('session'), cartItem: del('cartItem'), shippingAddress: del('shippingAddress'),
+    account: del('account'), session: del('session'), cartItem: del('cartItem'), shippingAddress: del('shippingAddress'), inquiry: del('inquiry'),
     user: {
       delete: async () => { calls.push('user.delete') },
       update: async ({ data }) => { calls.push(['user.update', data]) },
@@ -43,7 +43,7 @@ test('주문이 없으면 회원 행까지 삭제', async () => {
   const result = await withdrawUser(tx, 'u1', self)
   assert.equal(result.userDeleted, true)
   assert.ok(tx.calls.includes('user.delete'))
-  for (const name of ['account', 'session', 'cartItem', 'shippingAddress']) assert.ok(tx.calls.includes(name))
+  for (const name of ['account', 'session', 'cartItem', 'shippingAddress', 'inquiry']) assert.ok(tx.calls.includes(name))
 })
 
 test('주문이 있으면 개인정보만 비우고 주문 연결 유지, 처리 기록 남김', async () => {

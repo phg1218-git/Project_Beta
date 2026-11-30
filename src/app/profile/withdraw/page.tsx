@@ -42,7 +42,7 @@ export default function WithdrawPage() {
         <section className="bg-white rounded-2xl shadow-sm p-5 space-y-3 text-sm text-gray-700 leading-relaxed">
           <h2 className="font-bold text-gray-900">탈퇴하면 이렇게 처리됩니다</h2>
           <ul className="list-disc pl-5 space-y-1">
-            <li>이름·이메일·전화번호·주소 등 회원 정보와 저장한 배송지, 장바구니를 바로 삭제합니다.</li>
+            <li>이름·이메일·전화번호·주소 등 회원 정보와 저장한 배송지, 장바구니, 1:1 문의 내역을 바로 삭제합니다.</li>
             <li>소셜 로그인 연결을 끊습니다. 같은 계정으로 다시 로그인하면 새 회원으로 가입됩니다.</li>
             <li>주문·입금·배송 기록은 전자상거래법에 따라 정해진 기간(최대 5년) 동안 보관한 뒤 파기합니다.</li>
           </ul>
