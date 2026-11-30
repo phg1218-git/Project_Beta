@@ -70,3 +70,40 @@ test('수정 API는 비관리자 접근을 거절', async () => {
   const result = await PATCH(new Request('http://localhost', { method: 'PATCH' }), { params: Promise.resolve({ id: 'o1' }) })
   assert.equal(result.status, 403)
 })
+
+const giftLog = { beforeJson: JSON.stringify({ status: 'DEPOSIT_REQUESTED', totalAmount: 23000, shippingFee: 3000 }), afterJson: JSON.stringify({ paidAt: stamp.toISOString() }) }
+function giftTx(changes = {}, log = giftLog) {
+  const tx = fake({ ...order, totalAmount: 0, shippingFee: 0, status: 'PAYMENT_CONFIRMED', paidAt: stamp, ...changes })
+  tx.adminActionLog.findFirst = async () => log
+  tx.paymentRequest = { updateMany: async a => tx.calls.push(['payment', a]) }
+  return tx
+}
+test('증정 해제: 변경한 수량과 원래 배송비 복원, 입금 대기 및 증정 확인 초기화', async () => {
+  const tx = giftTx()
+  await editOrder(tx, 'o1', 'admin', parseOrderEdit(body({ revokeComplimentary: true })))
+  const data = tx.calls.find(([k]) => k === 'order')[1].data
+  assert.equal(data.totalAmount, 33000)
+  assert.equal(data.shippingFee, 3000)
+  assert.equal(data.status, 'DRAFT')
+  assert.equal(data.paidAt, null)
+  assert.equal(data.requestedDepositAt, null)
+  assert.equal(tx.calls.find(([k]) => k === 'payment')[1].data.confirmedAt, null)
+  assert.equal(JSON.parse(tx.calls.at(-1)[1].data.afterJson).revokedComplimentary, true)
+})
+test('수량 변경 없는 증정 해제는 재고를 건드리지 않음', async () => {
+  const tx = giftTx()
+  await editOrder(tx, 'o1', 'admin', parseOrderEdit(body({ items: [item], revokeComplimentary: true })))
+  assert.equal(tx.calls.some(([k]) => k === 'stock'), false)
+  assert.equal(tx.calls.find(([k]) => k === 'order')[1].data.totalAmount, 23000)
+})
+test('증정 해제: 발송 주문·일반 무료 주문·누락/손상/과거 증정 기록 차단', async () => {
+  for (const tx of [
+    giftTx({ status: 'SHIPPING' }), giftTx({ items: [{ ...item, shippedAt: stamp }] }),
+    giftTx({}, null), giftTx({}, { beforeJson: '{', afterJson: '{}' }),
+    giftTx({}, { ...giftLog, afterJson: JSON.stringify({ paidAt: '2020-01-01' }) }),
+    giftTx({ totalAmount: 23000 }),
+  ]) {
+    await assert.rejects(editOrder(tx, 'o1', 'admin', parseOrderEdit(body({ items: [item], revokeComplimentary: true }))), /증정/)
+    assert.equal(tx.calls.length, 0)
+  }
+})

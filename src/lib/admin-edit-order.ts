@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { complimentaryDetails } from '@/lib/complimentary-details'
 
 export class OrderEditError extends Error {
   constructor(message: string, public status = 400) { super(message) }
@@ -19,6 +20,7 @@ function phone(value: unknown) {
 export function parseOrderEdit(body: unknown) {
   if (!body || typeof body !== 'object') throw new OrderEditError('잘못된 요청입니다.')
   const b = body as Record<string, unknown>
+  if (b.revokeComplimentary !== undefined && typeof b.revokeComplimentary !== 'boolean') throw new OrderEditError('증정 해제 여부를 확인해주세요.')
   if (typeof b.expectedUpdatedAt !== 'string' || !Number.isFinite(Date.parse(b.expectedUpdatedAt))) throw new OrderEditError('주문을 새로고침해주세요.')
   if (!Array.isArray(b.items) || !b.items.length || b.items.length > 100) throw new OrderEditError('상품 목록을 확인해주세요.')
   const items = b.items.map((raw: unknown) => {
@@ -34,7 +36,7 @@ export function parseOrderEdit(body: unknown) {
   })
   if (new Set(items.map(i => i.id)).size !== items.length) throw new OrderEditError('중복된 상품입니다.')
   return { buyerName: text(b.buyerName, '주문자명', 100), buyerPhone: phone(b.buyerPhone), items,
-    expectedUpdatedAt: new Date(b.expectedUpdatedAt), confirmedAdjustment: b.confirmedAdjustment === true }
+    expectedUpdatedAt: new Date(b.expectedUpdatedAt), confirmedAdjustment: b.confirmedAdjustment === true, revokeComplimentary: b.revokeComplimentary === true }
 }
 
 // Caller uses a serializable transaction; order lock precedes product locks.
@@ -55,10 +57,26 @@ export async function editOrder(tx: Prisma.TransactionClient, id: string, adminI
     amountDelta += delta * old.unitPrice
   }
   // Complimentary orders retain their zero total even though item prices remain recorded.
-  const totalAmount = order.totalAmount === 0 ? 0 : order.totalAmount + amountDelta
+  let shippingFee = order.shippingFee
+  if (input.revokeComplimentary) {
+    const log = await tx.adminActionLog.findFirst({ where: { targetType: 'order', targetId: id, action: 'complimentary' }, orderBy: { createdAt: 'desc' } })
+    const details = complimentaryDetails(order, log)
+    if (!details) throw new OrderEditError('현재 증정 주문이 아니거나 증정 전 기록을 확인할 수 없습니다.')
+    if (!details.canRevoke) throw new OrderEditError('발송 전 증정 주문만 증정을 해제할 수 있습니다.')
+    shippingFee = details.shippingFee
+  }
+  const totalAmount = input.revokeComplimentary
+    ? input.items.reduce((sum, item) => sum + item.quantity * order.items.find(old => old.id === item.id)!.unitPrice, shippingFee)
+    : order.totalAmount === 0 ? 0 : order.totalAmount + amountDelta
   if (!Number.isSafeInteger(totalAmount) || totalAmount < 0 || totalAmount > 2147483647) throw new OrderEditError('주문 금액 범위를 초과했습니다.')
-  if (totalAmount !== order.totalAmount && order.paidAt && !input.confirmedAdjustment) throw new OrderEditError('추가 입금 또는 환불 처리 확인에 동의해주세요.')
-  await tx.order.update({ where: { id, updatedAt: input.expectedUpdatedAt }, data: { buyerName: input.buyerName, buyerPhone: input.buyerPhone, totalAmount } })
+  if (!input.revokeComplimentary && totalAmount !== order.totalAmount && order.paidAt && !input.confirmedAdjustment) throw new OrderEditError('추가 입금 또는 환불 처리 확인에 동의해주세요.')
+  await tx.order.update({ where: { id, updatedAt: input.expectedUpdatedAt }, data: {
+    buyerName: input.buyerName, buyerPhone: input.buyerPhone, totalAmount,
+    ...(input.revokeComplimentary ? { shippingFee, status: 'DRAFT', paidAt: null, requestedDepositAt: null } : {}),
+  } })
+  if (input.revokeComplimentary) await tx.paymentRequest.updateMany({
+    where: { orderId: id }, data: { confirmedAt: null, confirmedByAdminId: null, note: '관리자 증정 해제 — 입금 대기' },
+  })
   for (const [productId, delta] of [...deltas].sort(([a], [b]) => a.localeCompare(b))) {
     if (!delta) continue
     const result = await tx.product.updateMany({ where: { id: productId, ...(delta > 0 ? { stock: { gte: delta } } : {}) }, data: { stock: { decrement: delta } } })
@@ -67,7 +85,7 @@ export async function editOrder(tx: Prisma.TransactionClient, id: string, adminI
   for (const { id: itemId, ...data } of input.items) await tx.orderItem.update({ where: { id: itemId }, data })
   await tx.adminActionLog.create({ data: {
     adminId, action: 'edit-order', targetType: 'order', targetId: id,
-    beforeJson: JSON.stringify({ buyerName: order.buyerName, buyerPhone: order.buyerPhone, totalAmount: order.totalAmount, items: order.items }),
-    afterJson: JSON.stringify({ buyerName: input.buyerName, buyerPhone: input.buyerPhone, totalAmount, items: input.items, adjustmentAmount: totalAmount - order.totalAmount, confirmedAdjustment: input.confirmedAdjustment }),
+    beforeJson: JSON.stringify({ buyerName: order.buyerName, buyerPhone: order.buyerPhone, totalAmount: order.totalAmount, shippingFee: order.shippingFee, status: order.status, paidAt: order.paidAt, items: order.items }),
+    afterJson: JSON.stringify({ buyerName: input.buyerName, buyerPhone: input.buyerPhone, totalAmount, shippingFee, status: input.revokeComplimentary ? 'DRAFT' : order.status, paidAt: input.revokeComplimentary ? null : order.paidAt, revokedComplimentary: input.revokeComplimentary, items: input.items, adjustmentAmount: totalAmount - order.totalAmount, confirmedAdjustment: input.confirmedAdjustment }),
   } })
 }
