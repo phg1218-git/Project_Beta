@@ -44,7 +44,7 @@ function Editor({ order, close }: { order: Order; close: (success?: boolean) => 
     setItems(previous => previous.map((item, idx) => idx === index ? { ...item, [field]: value } : item))
     setConfirmedAdjustment(false)
   }
-  return <dialog ref={dialog} aria-labelledby="edit-order-title" onCancel={event => { event.preventDefault(); if (!busy) close() }} className="w-[calc(100%-2rem)] max-w-2xl max-h-[90dvh] overflow-y-auto rounded-xl p-0 shadow-xl backdrop:bg-black/40">
+  return <dialog ref={dialog} aria-labelledby="edit-order-title" onCancel={event => { event.preventDefault(); if (!busy) close() }} className="m-auto w-[calc(100%-2rem)] max-w-2xl max-h-[90dvh] overflow-y-auto rounded-xl p-0 shadow-xl backdrop:bg-black/40">
     <form className="space-y-5 p-5" onSubmit={async event => {
       event.preventDefault(); setBusy(true); setError('')
       try {
