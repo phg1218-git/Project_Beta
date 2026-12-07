@@ -1,11 +1,16 @@
 import { prisma } from '@/lib/prisma'
 import { currentSeason } from '@/lib/order-number'
 
-export function boxProfit(name: string, quantity: number): number {
+export function boxWeight(name: string): 10 | 5 | null {
   // 상품명에 명시된 상자 무게만 수익 계산에 포함한다.
-  if (/(^|[^\d])10\s*kg(?!\d)/i.test(name)) return quantity * 5000
-  if (/(^|[^\d])5\s*kg(?!\d)/i.test(name)) return quantity * 3000
-  return 0
+  if (/(^|[^\d])10\s*kg(?!\d)/i.test(name)) return 10
+  if (/(^|[^\d])5\s*kg(?!\d)/i.test(name)) return 5
+  return null
+}
+
+export function boxProfit(name: string, quantity: number): number {
+  const weight = boxWeight(name)
+  return weight === 10 ? quantity * 5000 : weight === 5 ? quantity * 3000 : 0
 }
 
 export function parseRemittedAmount(value: unknown): number | null {
@@ -29,8 +34,17 @@ export async function getSeasonFinance() {
     prisma.orderSeason.findUnique({ where: { season }, select: { remittedAmount: true } }),
   ])
   const sales = orders.reduce((sum, order) => sum + order.totalAmount, 0)
-  const profit = orders.reduce((sum, order) => sum + order.items.reduce(
-    (itemSum, item) => itemSum + boxProfit(item.productNameSnapshot ?? item.product.name, item.quantity), 0,
-  ), 0)
-  return { season, sales, profit, scheduledAmount: sales - profit, remittedAmount: seasonRow?.remittedAmount ?? 0 }
+  let tenKgBoxes = 0
+  let fiveKgBoxes = 0
+  for (const order of orders) {
+    for (const item of order.items) {
+      const weight = boxWeight(item.productNameSnapshot ?? item.product.name)
+      if (weight === 10) tenKgBoxes += item.quantity
+      if (weight === 5) fiveKgBoxes += item.quantity
+    }
+  }
+  const tenKgProfit = tenKgBoxes * 5000
+  const fiveKgProfit = fiveKgBoxes * 3000
+  const profit = tenKgProfit + fiveKgProfit
+  return { season, sales, profit, tenKgBoxes, fiveKgBoxes, tenKgProfit, fiveKgProfit, scheduledAmount: sales - profit, remittedAmount: seasonRow?.remittedAmount ?? 0 }
 }

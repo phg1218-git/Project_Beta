@@ -22,7 +22,9 @@ test('시즌 매출과 10kg·5kg 상자 수익을 계산하고 다른 시즌은 
     '@/lib/order-number': { currentSeason: async () => 2026 },
   })('src/lib/season-finance.ts')
   assert.deepEqual(await getSeasonFinance(), {
-    season: 2026, sales: 110000, profit: 22000, scheduledAmount: 88000, remittedAmount: 50000,
+    season: 2026, sales: 110000, profit: 22000, tenKgBoxes: 2, fiveKgBoxes: 4,
+    tenKgProfit: 10000, fiveKgProfit: 12000,
+    scheduledAmount: 88000, remittedAmount: 50000,
   })
   assert.equal(query.where.orderNumber.startsWith, '2026-')
   assert.deepEqual(query.where.status.in, ['PAYMENT_CONFIRMED', 'SHIPPING', 'DELIVERED'])

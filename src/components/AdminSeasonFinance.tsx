@@ -6,6 +6,10 @@ import { useRouter } from 'next/navigation'
 type Finance = {
   season: number
   profit: number
+  tenKgBoxes: number
+  fiveKgBoxes: number
+  tenKgProfit: number
+  fiveKgProfit: number
   scheduledAmount: number
   remittedAmount: number
 }
@@ -62,6 +66,10 @@ export function AdminSeasonFinance({ finance }: { finance: Finance }) {
           className="justify-self-start lg:justify-self-end px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors">
           송금액 수정
         </button>
+      </div>
+      <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1 border-t border-white/30 pt-4 text-sm">
+        <span>10kg <strong className="ml-1 text-base">{finance.tenKgBoxes.toLocaleString()}박스</strong> · 수익 {finance.tenKgProfit.toLocaleString()}원</span>
+        <span>5kg <strong className="ml-1 text-base">{finance.fiveKgBoxes.toLocaleString()}박스</strong> · 수익 {finance.fiveKgProfit.toLocaleString()}원</span>
       </div>
       {editing && <form onSubmit={(event) => { event.preventDefault(); void save() }} className="mt-5 rounded-lg bg-white p-4 text-gray-900 max-w-md">
         <label htmlFor="remitted-amount" className="block text-sm font-semibold">실제 송금한 누적 금액 (원)</label>
