@@ -17,6 +17,7 @@ interface OrderItemInput {
 
 interface OrderItemData {
   productId: string
+  productNameSnapshot: string
   quantity: number
   unitPrice: number
   recipientName: string
@@ -199,6 +200,7 @@ export async function POST(req: Request) {
         totalAmount += product.price * item.quantity
         orderItemsData.push({
           productId: product.id,
+          productNameSnapshot: product.name,
           quantity: item.quantity,
           unitPrice: product.price,
           recipientName: item.recipientName || resolvedAddress.name,

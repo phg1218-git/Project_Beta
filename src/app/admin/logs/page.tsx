@@ -32,7 +32,7 @@ interface PageProps {
   searchParams: Promise<{ action?: string; adminId?: string; from?: string; to?: string; page?: string }>
 }
 
-async function getLogs(params: URLSearchParams): Promise<{ logs: LogEntry[]; total: number }> {
+async function getLogs(params: URLSearchParams, isSuperAdmin: boolean): Promise<{ logs: LogEntry[]; total: number }> {
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = (await import('@/lib/prisma')).prisma as any
@@ -44,7 +44,12 @@ async function getLogs(params: URLSearchParams): Promise<{ logs: LogEntry[]; tot
     const to = params.get('to')
     const page = Math.max(1, parseInt(params.get('page') ?? '1', 10))
 
-    if (action) where.action = action
+    if (isSuperAdmin) {
+      if (action) where.action = action
+    } else {
+      where.action = action && action !== 'update-season-remittance'
+        ? action : { not: 'update-season-remittance' }
+    }
     if (adminId) where.adminId = adminId
     const range = kstDateRange(from, to)
     where.createdAt = { gte: range.gte, lt: range.lt }
@@ -79,7 +84,7 @@ export default async function AdminLogsPage({ searchParams }: PageProps) {
   sp.set('page', params.page ?? '1')
 
   const page = Math.max(1, parseInt(params.page ?? '1', 10))
-  const { logs, total } = await getLogs(sp)
+  const { logs, total } = await getLogs(sp, session.user.isSuperAdmin)
   const totalPages = Math.max(1, Math.ceil(total / 50))
 
   const pageHref = (p: number) => {
@@ -113,6 +118,7 @@ export default async function AdminLogsPage({ searchParams }: PageProps) {
           <option value="admin-cancel">관리자취소</option>
           <option value="refund">환불기록</option>
           <option value="withdraw">회원탈퇴</option>
+          {session.user.isSuperAdmin && <option value="update-season-remittance">송금액 수정</option>}
         </select>
         <input
           type="text"

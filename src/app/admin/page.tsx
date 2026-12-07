@@ -6,7 +6,8 @@ import { prisma } from '@/lib/prisma'
 import { AdminExpireReview } from '@/components/AdminExpireReview'
 import { adminAuth } from '@/lib/admin-auth'
 import { redirect } from 'next/navigation'
-import { revenuePeriod } from '@/lib/revenue-period'
+import { getSeasonFinance } from '@/lib/season-finance'
+import { AdminSeasonFinance } from '@/components/AdminSeasonFinance'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -33,22 +34,11 @@ async function getDashboardStats() {
       prisma.inquiry.count({ where: { status: 'OPEN' } }),
     ])
 
-    // 이번 달 수익 계산
-    const { startOfMonth, startOfNextMonth } = revenuePeriod()
-    const monthlyRevenue = await prisma.order.aggregate({
-      _sum: { totalAmount: true },
-      where: {
-        status: { in: ['PAYMENT_CONFIRMED', 'SHIPPING', 'DELIVERED'] },
-        paidAt: { gte: startOfMonth, lt: startOfNextMonth },
-      },
-    })
-
     return {
       totalOrders,
       pendingOrders,
       totalProducts,
       totalMembers,
-      monthlyRevenue: monthlyRevenue._sum.totalAmount || 0,
       recentOrders,
       openInquiries,
     }
@@ -60,8 +50,10 @@ async function getDashboardStats() {
 }
 
 export default async function AdminDashboardPage() {
-  if (!await adminAuth()) redirect('/')
+  const session = await adminAuth()
+  if (!session) redirect('/')
   const stats = await getDashboardStats()
+  const finance = session.user.isSuperAdmin ? await getSeasonFinance() : null
 
   const statCards = [
     { label: '총 주문', value: stats.totalOrders, icon: '📦', color: 'bg-blue-500', href: '/admin/orders' },
@@ -99,23 +91,7 @@ export default async function AdminDashboardPage() {
         ))}
       </div>
 
-      {/* 이번 달 수익 */}
-      <div className="bg-gradient-to-r from-orange-500 to-yellow-400 rounded-xl p-6 mb-8 text-white">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-white/80 text-sm">이번 달 수익</p>
-            <p className="text-3xl md:text-4xl font-bold mt-1">
-              {stats.monthlyRevenue.toLocaleString()}원
-            </p>
-          </div>
-          <Link
-            href="/admin/revenue"
-            className="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors"
-          >
-            상세보기 →
-          </Link>
-        </div>
-      </div>
+      {finance && <AdminSeasonFinance finance={finance} />}
 
       {stats.openInquiries > 0 && (
         <Link

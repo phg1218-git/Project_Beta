@@ -19,6 +19,11 @@
 - 주문별 `buyerName`, `buyerPhone` 컬럼을 추가하고 기존 주문은 연결된 회원 정보로 채웠다. 회원 정보와 주문 수량·금액은 변경하지 않았다.
 - 관리자 주문정보 수정 기능 배포 전에 적용한 하위 호환 스키마 변경이다.
 
+## 2026-12-07 운영 적용 기록
+
+- `20261207000000_season_remitted_amount`를 분리된 `project_beta_integration` DB에서 SQL 적용·컬럼 확인 후 운영 `neondb`에 `prisma migrate deploy`로 적용했다.
+- `OrderSeason.remittedAmount`를 추가하고, `OrderItem.productNameSnapshot`을 추가해 기존 주문에는 현재 상품명을 채웠다. 이후 주문은 주문 시점의 상품명을 저장한다.
+
 ## 운영 DB baseline 등록 (완료됨, 새 환경 참고용)
 
 운영 DB는 이미 모든 테이블이 있으므로 SQL을 실행하지 않고 이력만 등록한다.

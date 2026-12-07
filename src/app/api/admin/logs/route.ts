@@ -45,7 +45,12 @@ export async function GET(req: Request) {
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const where: Record<string, any> = {}
-    if (action) where.action = action
+    if (session.user.isSuperAdmin) {
+      if (action) where.action = action
+    } else {
+      where.action = action && action !== 'update-season-remittance'
+        ? action : { not: 'update-season-remittance' }
+    }
     if (adminId) where.adminId = adminId
     if (from || to) {
       where.createdAt = {}
