@@ -13,6 +13,7 @@ test('시즌 매출과 10kg·5kg 상자 수익을 계산하고 다른 시즌은 
           { quantity: 1, productNameSnapshot: '귤 5kg', product: { name: '귤 5kg' } },
         ] },
         { totalAmount: 30000, items: [{ quantity: 3, productNameSnapshot: null, product: { name: '조생귤 5kg' } }] },
+        { totalAmount: 0, items: [{ quantity: 2, productNameSnapshot: '증정 귤 10kg', product: { name: '증정 귤 10kg' } }] },
       ]
     } },
     orderSeason: { findUnique: async () => ({ remittedAmount: 50000 }) },
@@ -28,6 +29,7 @@ test('시즌 매출과 10kg·5kg 상자 수익을 계산하고 다른 시즌은 
   })
   assert.equal(query.where.orderNumber.startsWith, '2026-')
   assert.deepEqual(query.where.status.in, ['PAYMENT_CONFIRMED', 'SHIPPING', 'DELIVERED'])
+  assert.deepEqual(query.where.totalAmount, { gt: 0 })
   assert.equal(boxProfit('귤 15kg', 2), 0)
   assert.equal(parseRemittedAmount(-1), null)
   assert.equal(parseRemittedAmount(1.5), null)

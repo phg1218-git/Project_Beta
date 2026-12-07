@@ -25,6 +25,7 @@ export async function getSeasonFinance() {
       where: {
         orderNumber: { startsWith: `${season}-` },
         status: { in: ['PAYMENT_CONFIRMED', 'SHIPPING', 'DELIVERED'] },
+        totalAmount: { gt: 0 }, // 관리자 증정처리는 입금액이 0원이므로 정산에서 제외
       },
       select: {
         totalAmount: true,
@@ -33,10 +34,11 @@ export async function getSeasonFinance() {
     }),
     prisma.orderSeason.findUnique({ where: { season }, select: { remittedAmount: true } }),
   ])
-  const sales = orders.reduce((sum, order) => sum + order.totalAmount, 0)
+  const paidOrders = orders.filter((order) => order.totalAmount > 0)
+  const sales = paidOrders.reduce((sum, order) => sum + order.totalAmount, 0)
   let tenKgBoxes = 0
   let fiveKgBoxes = 0
-  for (const order of orders) {
+  for (const order of paidOrders) {
     for (const item of order.items) {
       const weight = boxWeight(item.productNameSnapshot ?? item.product.name)
       if (weight === 10) tenKgBoxes += item.quantity
