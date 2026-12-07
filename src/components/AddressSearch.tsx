@@ -30,7 +30,7 @@ declare global {
   }
 }
 
-const DAUM_POSTCODE_SCRIPT_URL = '//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
+const DAUM_POSTCODE_SCRIPT_URL = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
 
 export function AddressSearch({ onComplete, className = '', disabled = false }: AddressSearchProps) {
   const [isScriptLoaded, setIsScriptLoaded] = useState(false)
