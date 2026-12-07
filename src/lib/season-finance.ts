@@ -48,5 +48,6 @@ export async function getSeasonFinance() {
   const tenKgProfit = tenKgBoxes * 5000
   const fiveKgProfit = fiveKgBoxes * 3000
   const profit = tenKgProfit + fiveKgProfit
-  return { season, sales, profit, tenKgBoxes, fiveKgBoxes, tenKgProfit, fiveKgProfit, scheduledAmount: sales - profit, remittedAmount: seasonRow?.remittedAmount ?? 0 }
+  const remittedAmount = seasonRow?.remittedAmount ?? 0
+  return { season, sales, profit, tenKgBoxes, fiveKgBoxes, tenKgProfit, fiveKgProfit, scheduledAmount: sales - profit - remittedAmount, remittedAmount }
 }
